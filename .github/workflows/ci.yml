@@ -15,12 +15,12 @@ jobs:
       postgres:
         image: postgres:17-alpine
         env:
-          POSTGRES_USER: agentops
-          POSTGRES_PASSWORD: agentops
-          POSTGRES_DB: agentops_test
+          POSTGRES_USER: resolveai
+          POSTGRES_PASSWORD: resolveai
+          POSTGRES_DB: resolveai_test
         ports: ["5432:5432"]
         options: >-
-          --health-cmd "pg_isready -U agentops" --health-interval 5s --health-retries 10
+          --health-cmd "pg_isready -U resolveai" --health-interval 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -35,7 +35,7 @@ jobs:
       - name: Tests on PostgreSQL
         run: python -m pytest -q
         env:
-          TEST_DATABASE_URL: postgresql+psycopg://agentops:agentops@localhost/agentops_test
+          TEST_DATABASE_URL: postgresql+psycopg://resolveai:resolveai@localhost/resolveai_test
 
   evaluation:
     # Measures the offline baseline with Sentence Transformers search. No API key needed.

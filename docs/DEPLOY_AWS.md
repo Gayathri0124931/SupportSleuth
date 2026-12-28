@@ -34,7 +34,7 @@ done
 ## 3. Start the app
 
 ```bash
-git clone https://github.com/Gayathri0124931/AgentOps-AI.git && cd AgentOps-AI
+git clone https://github.com/Gayathri0124931/ResolveAI.git && cd ResolveAI
 cat > .env <<EOF
 JWT_SECRET=$(openssl rand -hex 32)
 POSTGRES_PASSWORD=$(openssl rand -hex 16)

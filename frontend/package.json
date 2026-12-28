@@ -1,7 +1,8 @@
 {
-  "name": "agentops-ai-frontend",
+  "name": "resolveai-frontend",
   "version": "1.0.0",
   "private": true,
+  "author": "Atmakuri Sai Gayathri",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

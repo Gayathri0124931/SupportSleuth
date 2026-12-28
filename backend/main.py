@@ -15,7 +15,7 @@ from backend.database.session import Base, get_engine, get_sessionmaker
 from backend.rag.retrieval import get_knowledge_base
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-log = logging.getLogger("agentops")
+log = logging.getLogger("resolveai")
 
 
 @asynccontextmanager
@@ -30,7 +30,12 @@ async def lifespan(_: FastAPI):
     yield
 
 
-app = FastAPI(title="AgentOps AI", version="1.0.0", lifespan=lifespan)
+app = FastAPI(
+    title="ResolveAI",
+    version="1.0.0",
+    contact={"name": "Atmakuri Sai Gayathri", "url": "https://github.com/Gayathri0124931"},
+    lifespan=lifespan,
+)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[o.strip() for o in get_settings().cors_origins.split(",") if o.strip()],

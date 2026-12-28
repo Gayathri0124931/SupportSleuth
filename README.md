@@ -1,6 +1,6 @@
-# AgentOps AI
+# ResolveAI
 
-[![CI](https://github.com/Gayathri0124931/AgentOps-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/Gayathri0124931/AgentOps-AI/actions/workflows/ci.yml)
+[![CI](https://github.com/Gayathri0124931/ResolveAI/actions/workflows/ci.yml/badge.svg)](https://github.com/Gayathri0124931/ResolveAI/actions/workflows/ci.yml)
 
 A customer support agent that investigates a problem before it answers. A customer writes "My payment was deducted, but my order is still showing pending". The agent finds the order, checks the payment, confirms the order if the rules allow it, and explains what happened. Refunds always wait for a person to approve them.
 
@@ -51,8 +51,8 @@ Gemini works in `classify`, `investigate` and `write`. The other steps are ordin
 You need Docker.
 
 ```bash
-git clone https://github.com/Gayathri0124931/AgentOps-AI.git
-cd AgentOps-AI
+git clone https://github.com/Gayathri0124931/ResolveAI.git
+cd ResolveAI
 cp .env.example .env    # then set JWT_SECRET, POSTGRES_PASSWORD and GEMINI_API_KEY
 docker compose up --build
 ```
@@ -140,3 +140,7 @@ docs/
 ```
 
 The shop, its customers and all payments are simulated.
+
+## Author
+
+**Atmakuri Sai Gayathri** ([@Gayathri0124931](https://github.com/Gayathri0124931))

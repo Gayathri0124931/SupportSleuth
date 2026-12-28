@@ -23,7 +23,7 @@ export function Header({ user }: { user: User }) {
 
   return (
     <header className="bar">
-      <span className="brand">AgentOps AI</span>
+      <span className="brand">ResolveAI</span>
       <nav aria-label="Main">
         {links.map(({ href, label }) => (
           <Link key={href} href={href} aria-current={path === href ? "page" : undefined}>

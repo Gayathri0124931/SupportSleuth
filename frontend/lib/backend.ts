@@ -3,7 +3,7 @@
 import { NextResponse } from "next/server";
 
 export const BACKEND_URL = process.env.BACKEND_URL ?? "http://localhost:8000";
-export const COOKIE = "agentops_token";
+export const COOKIE = "resolveai_token";
 
 export async function callBackend(path: string, init: RequestInit): Promise<Response> {
   try {

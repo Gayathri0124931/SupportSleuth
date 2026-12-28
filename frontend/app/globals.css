@@ -191,6 +191,10 @@ label {
   color: var(--soft);
 }
 
+.demo a {
+  color: var(--ink);
+}
+
 .signin form {
   display: grid;
   gap: 1rem;

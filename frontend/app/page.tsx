@@ -39,7 +39,7 @@ export default function SignIn() {
   return (
     <main className="signin">
       <section className="signin-intro">
-        <p className="brand">AgentOps AI</p>
+        <p className="brand">ResolveAI</p>
         <h1>Support that checks the records before it answers.</h1>
         <p>
           Ask about a payment, an order or a refund. The agent looks it up, does what the rules allow, and
@@ -51,7 +51,10 @@ export default function SignIn() {
               {label}
             </button>
           ))}
-          <p>The shop, its customers and their payments are simulated.</p>
+          <p>
+            The shop, its customers and their payments are simulated. Made by{" "}
+            <a href="https://github.com/Gayathri0124931">Atmakuri Sai Gayathri</a>.
+          </p>
         </div>
       </section>
       <form onSubmit={submit}>

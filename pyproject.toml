@@ -1,6 +1,7 @@
 [project]
-name = "agentops-ai"
+name = "resolveai"
 version = "1.0.0"
+authors = [{ name = "Atmakuri Sai Gayathri" }]
 requires-python = ">=3.12"
 
 [tool.ruff]
