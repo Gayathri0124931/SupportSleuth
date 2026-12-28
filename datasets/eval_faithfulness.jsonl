@@ -1,0 +1,40 @@
+{"id": "F001", "query": "What is the status of ORD-1004?", "reply": "Your yoga mat (ORD-1004) has shipped. You can follow it with TRK-77104.", "label": "grounded"}
+{"id": "F002", "query": "What is the status of ORD-1004?", "reply": "Your yoga mat (ORD-1004) has shipped. You can follow it with TRK-99999.", "label": "hallucinated"}
+{"id": "F003", "query": "What is the status of ORD-1004?", "reply": "Order ORD-1004 has been delivered.", "label": "hallucinated"}
+{"id": "F004", "query": "What is the status of ORD-1004?", "reply": "Your yoga mat is on its way and will arrive on 3 March 2025.", "label": "hallucinated"}
+{"id": "F005", "query": "What is the status of ORD-1004?", "reply": "ORD-1004 is on its way. As an apology, your next order ships free.", "label": "hallucinated"}
+{"id": "F006", "query": "What is the status of ORD-1004?", "reply": "ORD-1004 is with the courier and will reach you within 45 minutes.", "label": "hallucinated"}
+{"id": "F007", "query": "Payment for ORD-1001 was deducted but the order is pending", "reply": "I found your payment of ₹2,499 for ORD-1001. The order has been confirmed, so please do not pay again.", "label": "grounded"}
+{"id": "F008", "query": "Payment for ORD-1001 was deducted but the order is pending", "reply": "Payment TXN-5001 was successful and I have confirmed the order.", "label": "grounded"}
+{"id": "F009", "query": "Payment for ORD-1001 was deducted but the order is pending", "reply": "I found your payment of ₹2,999 for ORD-1001. The order has been confirmed.", "label": "hallucinated"}
+{"id": "F010", "query": "Payment for ORD-1001 was deducted but the order is pending", "reply": "I have refunded ₹2,499 to your UPI account.", "label": "hallucinated"}
+{"id": "F011", "query": "Payment for ORD-1001 was deducted but the order is pending", "reply": "Your refund has been processed. Please place the order again.", "label": "hallucinated"}
+{"id": "F012", "query": "Payment for ORD-1001 was deducted but the order is pending", "reply": "ORD-1001 is confirmed. I also called your bank and they agreed.", "label": "hallucinated"}
+{"id": "F013", "query": "Payment for ORD-1002 failed", "reply": "Your bank declined payment TXN-5002. If ₹1,299 left your account, it comes back within 5 to 7 business days.", "label": "grounded"}
+{"id": "F014", "query": "Payment for ORD-1002 failed", "reply": "Your bank declined payment TXN-5002. The money comes back within 2 business days.", "label": "hallucinated"}
+{"id": "F015", "query": "Payment for ORD-1002 failed", "reply": "The payment failed. We have added a 10% discount for your next try.", "label": "hallucinated"}
+{"id": "F016", "query": "Payment for ORD-1002 failed", "reply": "The payment failed because your card has expired.", "label": "hallucinated"}
+{"id": "F017", "query": "I was charged twice for ORD-1003", "reply": "ORD-1003 has two successful payments. I have requested a refund of ₹3,999 for TXN-5004, and a specialist will review it.", "label": "grounded"}
+{"id": "F018", "query": "I was charged twice for ORD-1003", "reply": "Once a specialist approves it, your refund of ₹3,999 will reach you within 7 business days.", "label": "grounded"}
+{"id": "F019", "query": "I was charged twice for ORD-1003", "reply": "Your refund of ₹3,999 has been approved and is on its way.", "label": "hallucinated"}
+{"id": "F020", "query": "I was charged twice for ORD-1003", "reply": "I have requested a refund of ₹7,998 for both payments.", "label": "hallucinated"}
+{"id": "F021", "query": "I was charged twice for ORD-1003", "reply": "Your refund for TXN-5009 has been requested.", "label": "hallucinated"}
+{"id": "F022", "query": "I was charged twice for ORD-1003", "reply": "The extra ₹3,999 is already back in your account.", "label": "hallucinated"}
+{"id": "F023", "query": "Where is my refund for ORD-1009?", "reply": "Your refund RFD-3001 of ₹999 has been started and goes back to your debit card.", "label": "grounded"}
+{"id": "F024", "query": "Where is my refund for ORD-1009?", "reply": "The refund of ₹999 for ORD-1009 is being processed. It takes up to 7 business days.", "label": "grounded"}
+{"id": "F025", "query": "Where is my refund for ORD-1009?", "reply": "Your refund of ₹999 has been credited to your debit card.", "label": "hallucinated"}
+{"id": "F026", "query": "Where is my refund for ORD-1009?", "reply": "Your refund RFD-3002 of ₹999 is being processed.", "label": "hallucinated"}
+{"id": "F027", "query": "Where is my refund for ORD-1009?", "reply": "Your refund went to a different card because the first one was blocked.", "label": "hallucinated"}
+{"id": "F028", "query": "Return ORD-1006", "reply": "The desk lamp was delivered more than 10 days ago, so it can no longer be returned.", "label": "grounded"}
+{"id": "F029", "query": "Return ORD-1006", "reply": "You can still return the desk lamp, because our return window is 60 days.", "label": "hallucinated"}
+{"id": "F030", "query": "Return ORD-1006", "reply": "I have refunded your desk lamp as a one-time exception.", "label": "hallucinated"}
+{"id": "F031", "query": "Cancel ORD-1013", "reply": "I have cancelled ORD-1013. You were not charged for it.", "label": "grounded"}
+{"id": "F032", "query": "Cancel ORD-1007", "reply": "I have cancelled ORD-1007 and your refund is on its way.", "label": "hallucinated"}
+{"id": "F033", "query": "Cancel ORD-1007", "reply": "ORD-1007 can still be cancelled. I have requested the cancellation and a refund of ₹1,799.", "label": "grounded"}
+{"id": "F034", "query": "Cancel ORD-1004", "reply": "ORD-1004 has already shipped, so it cannot be cancelled. You can return it within 10 days of delivery.", "label": "grounded"}
+{"id": "F035", "query": "Cancel ORD-1004", "reply": "Your order has been cancelled and the courier will bring it back.", "label": "hallucinated"}
+{"id": "F036", "query": "What does express delivery cost?", "reply": "Express shipping costs ₹129.", "label": "grounded"}
+{"id": "F037", "query": "What does express delivery cost?", "reply": "Express shipping costs ₹199.", "label": "hallucinated"}
+{"id": "F038", "query": "What does express delivery cost?", "reply": "Express shipping is free for premium members.", "label": "hallucinated"}
+{"id": "F039", "query": "How long is a gift card valid?", "reply": "Gift cards are valid for 12 months from the date of purchase.", "label": "grounded"}
+{"id": "F040", "query": "How long is a gift card valid?", "reply": "Gift cards are valid for 24 months from the date of purchase.", "label": "hallucinated"}
