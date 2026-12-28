@@ -65,8 +65,8 @@ export default function Results() {
                       <small>
                         {r.retrieval.embedder === "tfidf" ? "TF-IDF search" : "Sentence Transformers search"}
                       </small>
-                      {r.fallbacks_to_baseline > 0 && (
-                        <small className="warn">Not valid: {r.fallbacks_to_baseline} queries fell back</small>
+                      {r.queries_missing > 0 && (
+                        <small className="warn">Not complete: {r.queries_missing} queries missing</small>
                       )}
                     </th>
                   ))}

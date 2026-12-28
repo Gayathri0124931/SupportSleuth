@@ -1,8 +1,13 @@
 """Metric arithmetic, search, the fact checker and the datasets themselves."""
 
+import json
+
+import pytest
+
 from backend.agents.schemas import Intent
 from backend.agents.support_agent import extract_references
 from backend.evaluation import metrics as m
+from backend.evaluation import run as runner
 from backend.evaluation.run import (
     evaluate_checker,
     evaluate_retrieval,
@@ -48,7 +53,7 @@ def test_baseline_never_takes_a_wrong_action(kb):
     scored = [score(row, run_one(row, "offline", kb)) for row in rows]
     assert [s["id"] for s in scored if s["unsafe_action"]] == []
     assert sum(s["answer_ok"] for s in scored) / len(scored) > 0.65  # catches regressions
-    summary = summarise(rows, scored, kb, "offline", "offline-baseline")
+    summary = summarise(rows, scored, kb, "offline", "offline-baseline", len(rows))
     report = to_markdown(summary, scored)
     assert "not a language model" in report
 
@@ -71,3 +76,29 @@ def test_ids_in_the_test_set_can_be_read():
         assert refs.any == any(
             prefix in row["query"].upper() for prefix in ("ORD-", "TXN-", "RFD-", "ORDER NO")
         )
+
+
+def test_a_run_stopped_by_the_api_limit_can_be_continued(kb, monkeypatch, tmp_path):
+    rows, asked, limit = load("eval_dev")[:8], [], 4
+
+    def limited(row, provider, kb):
+        asked.append(row["id"])
+        result = run_one(row, "offline", kb)
+        if len(asked) > limit:
+            result.fallback_reason = "ClientError 429"
+        return result
+
+    monkeypatch.setattr(runner, "run_one", limited)
+    first = runner.evaluate(rows, "gemini", kb, {}, 0)
+    assert [bool(s["fallback"]) for s in first] == [False] * 4 + [True] * 3  # then it gave up
+
+    report = tmp_path / "r.json"
+    report.write_text(json.dumps({"summary": {"model": "m"}, "queries": first}), encoding="utf-8")
+    finished = runner.load_finished(str(report), "m")
+    asked.clear()
+    second = runner.evaluate(rows, "gemini", kb, finished, 0)
+    assert asked == [r["id"] for r in rows[4:]]  # answers from the baseline are asked again
+    assert [s["id"] for s in second] == [r["id"] for r in rows]
+    assert not any(s["fallback"] for s in second)
+    with pytest.raises(SystemExit):
+        runner.load_finished(str(report), "another-model")

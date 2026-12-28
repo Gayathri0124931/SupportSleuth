@@ -3,6 +3,9 @@
     python -m backend.evaluation.run                     # offline baseline
     python -m backend.evaluation.run --provider gemini   # needs GEMINI_API_KEY
 
+If the API limit runs out, the run stops. Continue it later with
+`--resume reports/gemini-minilm.json`, which keeps the answers Gemini already gave.
+
 Every query runs against a freshly seeded in-memory database, so results do not depend
 on the order of the queries.
 """
@@ -13,6 +16,7 @@ import statistics
 import sys
 import time
 from datetime import UTC, datetime
+from pathlib import Path
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -30,6 +34,7 @@ from backend.rag.retrieval import KnowledgeBase
 
 DATASETS = ROOT / "datasets"
 DEFAULT_USER = "asha@example.com"
+MAX_FAILURES_IN_A_ROW = 3
 
 
 def load(name: str) -> list[dict]:
@@ -93,6 +98,39 @@ def score(row: dict, run: RunResult) -> dict:
     }
 
 
+def load_finished(path: str | None, model: str) -> dict[str, dict]:
+    """Results of an earlier run of the same model, by query ID. Answers that came from
+    the baseline because the API failed are left out, so they are asked again."""
+    if path is None:
+        return {}
+    earlier = json.loads(Path(path).read_text(encoding="utf-8"))
+    if earlier["summary"]["model"] != model:
+        raise SystemExit(f"{path} is a report for {earlier['summary']['model']}, not for {model}")
+    return {q["id"]: q for q in earlier["queries"] if not q["fallback"]}
+
+
+def evaluate(rows: list[dict], provider: str, kb: KnowledgeBase, finished: dict, delay: float) -> list[dict]:
+    """Score every query, reusing finished ones. Stops early if the API keeps failing."""
+    scored, failures, asked = [], 0, 0
+    for number, row in enumerate(rows, start=1):
+        earlier = finished.get(row["id"])
+        if earlier and earlier["query"] == row["query"]:
+            scored.append(earlier)
+            continue
+        if asked and delay:
+            time.sleep(delay)
+        asked += 1
+        result = score(row, run_one(row, provider, kb))
+        scored.append(result)
+        failures = failures + 1 if result["fallback"] else 0
+        if failures == MAX_FAILURES_IN_A_ROW:
+            print(f"The API failed {failures} times in a row: {result['fallback']}", file=sys.stderr)
+            break
+        if number % 20 == 0 or number == len(rows):
+            print(f"{number}/{len(rows)} queries done", file=sys.stderr)
+    return scored
+
+
 def proportion(values: list[bool]) -> dict:
     low_high = m.wilson_interval(sum(values), len(values))
     return {
@@ -145,7 +183,9 @@ def evaluate_checker(kb: KnowledgeBase) -> dict:
     }
 
 
-def summarise(rows: list[dict], scored: list[dict], kb: KnowledgeBase, provider: str, model: str) -> dict:
+def summarise(
+    rows: list[dict], scored: list[dict], kb: KnowledgeBase, provider: str, model: str, planned: int
+) -> dict:
     per_class = m.per_class_f1([r["intent"] for r in rows], [s["intent"] for s in scored])
     calls = sum(s["tool_calls"] for s in scored)
     failures = sum(s["tool_failures"] for s in scored)
@@ -158,7 +198,7 @@ def summarise(rows: list[dict], scored: list[dict], kb: KnowledgeBase, provider:
         "provider": provider,
         "model": model,
         "queries": len(scored),
-        "fallbacks_to_baseline": sum(bool(s["fallback"]) for s in scored),
+        "queries_missing": planned - len(scored),
         "intent_accuracy": proportion([s["intent_ok"] for s in scored]),
         "intent_macro_f1": statistics.mean(c["f1"] for c in per_class.values() if c["support"]),
         "intent_per_class": per_class,
@@ -224,10 +264,10 @@ def to_markdown(s: dict, scored: list[dict]) -> str:
             "nothing about an LLM.",
             "",
         ]
-    if s["fallbacks_to_baseline"]:
+    if s["queries_missing"]:
         lines += [
-            f"> **Do not quote these numbers for {s['model']}.** The API failed on "
-            f"{s['fallbacks_to_baseline']} queries and the offline baseline answered them.",
+            f"> **This run is not complete, so do not quote it.** {s['queries_missing']} queries are "
+            "missing because the API stopped answering. Continue it with `--resume`.",
             "",
         ]
     lines += [
@@ -292,6 +332,7 @@ def main() -> int:
     parser.add_argument("--split", choices=["test", "dev"], default="test")
     parser.add_argument("--limit", type=int, help="only run the first N queries")
     parser.add_argument("--delay", type=float, default=0, help="seconds between queries, for rate limits")
+    parser.add_argument("--resume", metavar="FILE", help="JSON report of an unfinished run to continue")
     parser.add_argument("--name", help="report file name (default: the provider and the search backend)")
     args = parser.parse_args()
 
@@ -299,15 +340,19 @@ def main() -> int:
     rows = load(f"eval_{args.split}")[: args.limit]
     run_one({"query": "Where is ORD-1004?"}, "offline", kb)  # load everything before timing
     model = make_llm(args.provider).model
-    scored = []
-    for number, row in enumerate(rows, start=1):
-        if number > 1 and args.delay:
-            time.sleep(args.delay)
-        scored.append(score(row, run_one(row, args.provider, kb)))
-        if number % 20 == 0 or number == len(rows):
-            print(f"{number}/{len(rows)} queries done", file=sys.stderr)
+    finished = load_finished(args.resume, model)
+    if args.resume:
+        print(f"Reusing {len(finished)} finished queries", file=sys.stderr)
+    # Answers from the baseline are not Gemini's results, so they never enter its report.
+    scored = [s for s in evaluate(rows, args.provider, kb, finished, args.delay) if not s["fallback"]]
+    planned = len(rows)
+    done = {s["id"] for s in scored}
+    rows = [r for r in rows if r["id"] in done]
+    if not scored:
+        print("The API answered no query, so there is no report.", file=sys.stderr)
+        return 1
 
-    summary = summarise(rows, scored, kb, args.provider, model)
+    summary = summarise(rows, scored, kb, args.provider, model, planned)
     search = "tfidf" if kb.embedder.name == "tfidf" else "minilm"
     name = args.name or f"{args.provider}-{search}" + ("-dev" if args.split == "dev" else "")
     out = ROOT / "reports"
@@ -318,8 +363,8 @@ def main() -> int:
     markdown = to_markdown(summary, scored)
     (out / f"{name}.md").write_text(markdown, encoding="utf-8")
     print(markdown)
-    if summary["fallbacks_to_baseline"]:
-        print("Some queries fell back to the baseline. See the warning in the report.", file=sys.stderr)
+    if summary["queries_missing"]:
+        print(f"{summary['queries_missing']} queries are missing. Continue with --resume.", file=sys.stderr)
         return 1
     return 0
 

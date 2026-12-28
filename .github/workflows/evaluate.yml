@@ -1,6 +1,8 @@
 # Runs the test set and commits the measured report to reports/.
 # For Gemini, first add your key under Settings > Secrets and variables > Actions as
-# GEMINI_API_KEY. If any query falls back to the baseline, nothing is committed.
+# GEMINI_API_KEY. The free tier may be too small for the whole test set in one day. The run
+# then fails and commits nothing. Start it again the next day with the number of the failed
+# run (it is in the run's web address) to continue where it stopped.
 name: Evaluate
 
 on:
@@ -14,8 +16,13 @@ on:
         description: Seconds to wait between queries (raise it if you hit the free tier's rate limit)
         default: "20"
 
+      resume_run:
+        description: To continue an unfinished run, enter its number
+        default: ""
+
 permissions:
   contents: write
+  actions: read
 
 jobs:
   evaluate:
@@ -35,13 +42,21 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
       - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        if: inputs.resume_run != ''
+        with:
+          name: evaluation-reports
+          path: /tmp/unfinished
+          run-id: ${{ inputs.resume_run }}
+          github-token: ${{ github.token }}
       - name: Evaluate
         run: |
           set -o pipefail
           python -m backend.evaluation.run --provider "$PROVIDER" --embeddings sentence-transformers \
-            --delay "$DELAY" | tee -a "$GITHUB_STEP_SUMMARY"
+            --delay "$DELAY" ${RESUME_RUN:+--resume "/tmp/unfinished/$PROVIDER-minilm.json"} | tee -a "$GITHUB_STEP_SUMMARY"
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          RESUME_RUN: ${{ inputs.resume_run }}
           PROVIDER: ${{ inputs.provider }}
           DELAY: ${{ inputs.provider == 'gemini' && inputs.delay || '0' }}
       - uses: actions/upload-artifact@v4

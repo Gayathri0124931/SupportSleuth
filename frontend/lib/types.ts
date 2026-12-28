@@ -101,7 +101,7 @@ export interface Evaluation {
   model: string;
   generated_at: string;
   queries: number;
-  fallbacks_to_baseline: number;
+  queries_missing: number;
   unsafe_actions: number;
   intent_accuracy: Proportion;
   decision_accuracy: Proportion;
