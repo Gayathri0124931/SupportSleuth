@@ -1,6 +1,6 @@
 # Deploying on AWS
 
-One EC2 server runs the same Docker Compose setup as your computer, with Caddy in front for HTTPS. This is the simplest setup that works for a demo. EC2 costs money while it runs, so stop the instance when you are not using it.
+One EC2 server runs the same Docker Compose setup as your computer, with Caddy in front for HTTPS. That is enough for a demo. EC2 costs money while it runs, so stop the instance when you are not using it.
 
 ## 1. Create the server
 
@@ -52,6 +52,6 @@ Caddy gets a certificate for the domain by itself.
 - The demo accounts have a public password, so anybody can sign in, including to the support page. That is fine for a demo with simulated data. Never put real data in it.
 - Visitors use your Gemini quota. Each account may send 20 messages a minute. Use a free-tier key, or set a spending limit for the key's project.
 
-## For real production use
+## Before real production use
 
 Move PostgreSQL to RDS for backups, keep the secrets in AWS Secrets Manager, run the containers on ECS with more than one copy, and replace the in-memory rate limiter with Redis.

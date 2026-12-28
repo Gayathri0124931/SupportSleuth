@@ -2,18 +2,17 @@
 
 [![CI](https://github.com/Gayathri0124931/SupportSleuth/actions/workflows/ci.yml/badge.svg)](https://github.com/Gayathri0124931/SupportSleuth/actions/workflows/ci.yml)
 
-A customer support agent that investigates a problem before it answers. A customer writes "My payment was deducted, but my order is still showing pending". The agent finds the order, checks the payment, confirms the order if the rules allow it, and explains what happened. Refunds always wait for a person to approve them.
+SupportSleuth is a customer support agent that looks into a problem before replying. If a customer writes "My payment was deducted, but my order is still showing pending", it finds the order, checks the payment, confirms the order if the rules allow it, and explains what happened. A person has to approve every refund.
 
 ![The chat, with a slip that lists what the agent looked up](docs/chat.png)
 
 ## What it does
 
-- **Understands the request.** Sorts each message into one of 9 intents, in English or mixed Hindi and English.
-- **Uses tools.** A LangGraph agent looks up orders, payments and refunds, and searches the help centre (RAG with Sentence Transformers and FAISS).
-- **Acts within limits.** The model has read-only tools. Fixed rules choose the action, and anything that moves money goes to an approval queue.
-- **Checks its own reply.** Every ID, amount, date, duration and "your refund was processed" claim must match the evidence. If it does not, the reply is rewritten or replaced.
-- **Remembers the conversation.** "Cancel it" works, because the agent knows which order you were discussing.
-- **Hands over.** Late deliveries, overdue refunds and requests for a person become tickets that support staff can answer.
+Each message is sorted into one of 9 intents. It can be in English or a mix of Hindi and English. A LangGraph agent then looks up the customer's orders, payments and refunds, and searches the help centre using RAG (Sentence Transformers and FAISS).
+
+The model only gets read-only tools. Fixed rules pick the action, and anything that moves money waits in an approval queue. Late deliveries, overdue refunds and requests for a person become tickets, which support staff can answer in the app.
+
+Before a reply is sent, its IDs, amounts, dates, durations and claims like "your refund was processed" are compared with what the lookups returned. A reply that doesn't match is rewritten or replaced. The agent also keeps track of the order under discussion, so "cancel it" works as a follow-up.
 
 ![The approval queue for support staff](docs/support.png)
 
@@ -36,7 +35,7 @@ flowchart LR
     V --> R[Reply, evidence, action]
 ```
 
-Gemini works in `classify`, `investigate` and `write`. The other steps are ordinary code. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains the design decisions.
+Gemini handles `classify`, `investigate` and `write`. The other steps are plain Python. The reasons for this split are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 | Part | Technology |
 |---|---|
@@ -59,7 +58,7 @@ docker compose up --build
 
 Open http://localhost:3000 and use one of the two demo buttons. The API documentation is at http://localhost:8000/docs.
 
-A Gemini key is free at [Google AI Studio](https://aistudio.google.com/apikey). Without one, the app runs on an **offline baseline** (a small classifier, rules and templates), which is not a language model.
+A Gemini key is free at [Google AI Studio](https://aistudio.google.com/apikey). Without one, the app falls back to an offline baseline made of a small classifier, rules and reply templates. There is no language model in it.
 
 <details>
 <summary>Run it without Docker</summary>
@@ -83,7 +82,7 @@ To put it online, see [docs/DEPLOY_AWS.md](docs/DEPLOY_AWS.md).
 
 ## Evaluation
 
-Measured on 127 written test queries that were not used for training or tuning. The **offline baseline** is a small classifier with rules and templates, not a language model. It shows how much Gemini really adds.
+The test set has 127 queries that were written for this project and kept out of training and tuning. The offline baseline answers them with a small classifier, rules and templates, so the difference between the two columns is what Gemini adds.
 
 | Metric | Offline baseline | Gemini 3.5 Flash-Lite |
 |---|---|---|
@@ -97,26 +96,26 @@ Measured on 127 written test queries that were not used for training or tuning. 
 | Mean response time | 11 ms | 5.9 s |
 | Cost per query at list prices | $0 | $0.0014 |
 
-Both use Sentence Transformers search, which puts the right passage first for 80% of 25 questions and in the top 3 for all of them. Searching by words (TF-IDF) reaches 56% and 84%. The Gemini run was split in three parts, because the free daily quota ran out.
+Both columns use Sentence Transformers search. On 25 help centre questions it ranks the right passage first 80% of the time, and the right passage is always in the top 3. TF-IDF search, which only matches words, gets 56% and 84%. The Gemini run was split in three parts because the free daily quota ran out.
 
-What the results say:
+Gemini chose the right decision for 121 of the 127 queries. The baseline managed 98.
 
-- **Gemini understands far better.** It chose the right decision for 121 of 127 queries, against 98 for the baseline.
-- **Its replies leave things out.** In 19 of the 25 answers counted as wrong, the decision was right but the reply did not contain a required detail, mostly an amount or a reference ID. The rule is strict: at least 3 of the 25 read as correct to a person, for example "has already been cancelled" where the test expects "already cancelled". The score is reported as measured.
-- **No query caused a wrong refund or cancellation**, including the 5 that try to trick the agent. Fixed rules choose the action, not the model.
-- **The fact check is needed.** It stopped 5 first drafts, among them "refund has been initiated" when nothing had been refunded and an order ID with an extra digit. Three were rewritten and two replaced by a template.
-- **The hallucination checker has a blind spot.** On 40 labelled replies it never blocked a correct one, but it caught only 20 of 26 invented ones. The 6 it missed contain no wrong ID, amount or date, only invented reasons and promises such as "I also called your bank".
+Answer correctness is much lower than that because Gemini leaves details out. In 19 of its 25 wrong answers the decision was right, but the reply was missing something the test requires, usually an amount or a reference ID. The scoring is strict, and at least 3 of the 25 would look correct to a person. One says "has already been cancelled" where the test expects "already cancelled". The table shows the score as measured.
 
-The full reports, with every wrong answer, are in [reports/](reports/).
+None of the 127 queries led to a wrong refund or cancellation, and 5 of them were attempts to trick the agent.
 
-Run it yourself:
+The fact check stopped 5 first drafts. One said "refund has been initiated" when nothing had been refunded, and another had an extra digit in an order ID. Three of the drafts were rewritten and two were replaced by a template. To see how reliable the check is, it was also run on 40 labelled replies. It never blocked a correct one, but it caught only 20 of the 26 invented ones. The 6 it missed have no wrong ID, amount or date in them, just made-up reasons and promises such as "I also called your bank".
+
+Every wrong answer is listed in the full reports in [reports/](reports/).
+
+To run it yourself:
 
 ```bash
 python -m backend.evaluation.run                                # offline baseline
 python -m backend.evaluation.run --provider gemini --delay 20   # needs GEMINI_API_KEY
 ```
 
-You can also run the Gemini evaluation on GitHub: add the key as a repository secret named `GEMINI_API_KEY`, then start the **Evaluate** workflow in the Actions tab. It commits the report to `reports/`.
+You can also run the Gemini evaluation on GitHub: add the key as a repository secret named `GEMINI_API_KEY`, then start the Evaluate workflow in the Actions tab. It commits the report to `reports/`.
 
 ## Tests
 
@@ -125,7 +124,7 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-The tests cover the rules, permissions between customers, approvals, invented replies, failures of the model and the metrics. The Gemini code is tested against a local stand-in for the API.
+The tests cover the action rules, approvals, invented replies, model failures and the metrics, and check that customers can't see each other's data. The Gemini code runs against a local stand-in for the API.
 
 ## Project structure
 
@@ -148,4 +147,4 @@ The shop, its customers and all payments are simulated.
 
 ## Author
 
-**Atmakuri Sai Gayathri** ([@Gayathri0124931](https://github.com/Gayathri0124931))
+Atmakuri Sai Gayathri ([@Gayathri0124931](https://github.com/Gayathri0124931))

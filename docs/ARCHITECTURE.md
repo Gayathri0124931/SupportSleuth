@@ -1,4 +1,4 @@
-# How it works, and why
+# Architecture
 
 ## One message, step by step
 
@@ -16,34 +16,51 @@ The graph is in `backend/agents/support_agent.py`.
 
 ## Design decisions
 
-**The model cannot take actions.** All five tools only read. `services/policy.py` picks the action from fixed rules. Customers control the text the model reads, so prompt injection has to be expected. With this split, the worst it can do is produce a wrong intent or a bad sentence, not an unauthorised refund.
+### Who chooses the action
 
-**The model never sees a user ID.** No tool has a parameter for one. The ID comes from the login token, and every query filters on it. Another customer's order gives the same answer as an order that does not exist, so nothing leaks.
+All five tools are read-only, and `services/policy.py` picks the action from fixed rules. Customers control part of the text the model reads, so prompt injection has to be expected. If someone manages it, they can get a wrong intent or an odd sentence out of the model. They can't get a refund.
 
-**IDs are read with a regular expression.** A model can get one digit of an order number wrong, or invent one. A pattern cannot.
+### Keeping customers apart
 
-**Refunds need a person.** Approval is stored as a database row, so it survives a restart. Before paying, `actions.py` checks the live records again, because the order may have shipped in the meantime. Two protections stop a double refund: only one reviewer can claim a pending request, and `refunds.payment_id` is unique.
+No tool takes a user ID. It comes from the login token, and every query filters on it. If you ask about another customer's order, you get the same answer as for an order that doesn't exist.
 
-**The hallucination check is code, not another model.** It extracts IDs, amounts, percentages, durations, dates and claims such as "your refund has been processed", and looks for each one in the evidence. If something is unsupported, the model gets one chance to rewrite. If that fails too, a template is sent. The check is fast, free and gives the same answer every time. Its weakness is an invented statement without any of those facts, such as "we called your bank". The evaluation measures how often that happens on labelled examples.
+### Reading IDs
 
-**One passage per help centre section.** Sections are short and each covers one topic. Cutting them into fixed-size chunks would split answers. Passages below a similarity threshold are dropped, so the agent can say that it does not know.
+Order, payment and refund IDs are pulled out of the message with a regular expression, because a model can change a digit or make up an ID.
 
-**An offline baseline.** A TF-IDF classifier, the rules and templates can answer without any API. That makes the tests repeatable, takes over when Gemini is down, and shows how much the language model really adds.
+### Refund approval
 
-**Memory has two parts.** The model gets the last 8 messages. The order being discussed is stored separately, so "cancel it" works in a long conversation. An ID or a product name in the new message always wins over memory.
+A request for approval is a database row, so it survives a restart. The order may have shipped while the request was waiting, so `actions.py` checks the live records again before it refunds anything. Double refunds are blocked in two places: only one reviewer can claim a pending request, and `refunds.payment_id` is unique.
 
-**The login token stays out of JavaScript.** Next.js keeps it in an httpOnly cookie and adds it when it forwards a request to FastAPI.
+### Checking replies for invented facts
+
+`verifier.py` pulls the IDs, amounts, percentages, durations and dates out of a reply, along with claims such as "your refund has been processed", and looks for each one in the evidence. If something is missing there, the model gets one chance to rewrite. After a second failure the customer gets a template. The check is written as rules, so it costs nothing and gives the same result every time. It can't catch an invented statement that has none of these in it, such as "we called your bank". The evaluation counts how often that happens on labelled examples.
+
+### Help centre passages
+
+Each section of a help centre article is one passage. The sections are short and stick to one topic, and fixed-size chunks would cut answers in half. Passages below a similarity threshold are dropped, which lets the agent say it doesn't know.
+
+### The offline baseline
+
+A TF-IDF classifier, the rules and the templates can answer without any API. The tests use this baseline because it gives the same output every time. It also takes over when Gemini is down, and it is the comparison for Gemini's results.
+
+### Memory
+
+The model sees the last 8 messages. The order under discussion is stored separately, so "cancel it" still works late in a long conversation. If a new message contains an ID or a product name, that wins over memory.
+
+### Login token
+
+Next.js keeps the token in an httpOnly cookie, where scripts on the page can't read it, and adds it when it forwards a request to FastAPI.
 
 ## Evaluation
 
-- `datasets/eval_test.jsonl` has 127 queries with the expected intent, decision, order, tools and facts. It includes Hindi-English messages, typos, missing IDs, other customers' orders, injection attempts, questions the help centre cannot answer, and follow-ups.
-- `datasets/eval_dev.jsonl` has 20 other queries. Settings such as search thresholds were chosen on these. The classifier is trained on `intent_train.jsonl`, which has 194 further examples.
-- `datasets/eval_faithfulness.jsonl` has 40 replies labelled as grounded or hallucinated. They measure the hallucination check itself.
-- An answer counts as correct only if the decision, the order and all required facts are right.
+`datasets/eval_test.jsonl` holds the 127 test queries with the expected intent, decision, order, tools and facts. It includes Hindi-English messages, typos, missing IDs, other customers' orders, injection attempts, follow-ups, and questions the help centre can't answer. An answer only counts as correct if the decision, the order and all required facts are right.
+
+Settings such as the search thresholds were chosen on 20 other queries in `datasets/eval_dev.jsonl`. The classifier is trained on another 194 examples in `intent_train.jsonl`. The 40 labelled replies in `datasets/eval_faithfulness.jsonl` measure the check for invented facts.
 
 ## Known limits
 
-- All queries were written for this project, not collected from real customers. Real messages are messier, so expect lower scores on them. The confidence intervals cover the size of the test set, not this difference.
+- All queries were written for this project. Messages from real customers are messier, so expect lower scores on them. The confidence intervals only account for the size of the test set.
 - If a message names two orders, the agent handles the first and asks the customer to send the other one separately.
 - Payments, orders and the courier are simulated.
 - The tables are created at startup. A real deployment needs migrations, for example with Alembic.

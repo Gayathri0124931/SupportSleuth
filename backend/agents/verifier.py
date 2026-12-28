@@ -1,7 +1,7 @@
 """Hallucination check: every checkable fact in a reply must appear in the evidence.
 
 It compares IDs, amounts, percentages, durations, dates and claims about what has
-happened. It is a set of rules, not another model, so it is fast, free and repeatable.
+happened. It is a set of rules, so it costs nothing and always gives the same result.
 It cannot catch an invented promise that contains none of these ("free shipping for
 life"). `evaluation/` measures how often it is right and how often it misses.
 """
