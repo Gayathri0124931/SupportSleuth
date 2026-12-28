@@ -83,24 +83,29 @@ To put it online, see [docs/DEPLOY_AWS.md](docs/DEPLOY_AWS.md).
 
 ## Evaluation
 
-Measured on 127 written test queries that were not used for training or tuning. This is the **offline baseline**, so it shows what the project does *without* a language model. Gemini has not been measured yet.
+Measured on 127 written test queries that were not used for training or tuning. The **offline baseline** is a small classifier with rules and templates, not a language model. It shows how much Gemini really adds.
 
-| Metric | TF-IDF search | Sentence Transformers search |
+| Metric | Offline baseline | Gemini 3.5 Flash-Lite |
 |---|---|---|
-| Intent classification accuracy | 81.1% | 81.1% |
-| Answer correctness | 73.2% | **76.4%** (95% CI 68 to 83%) |
+| Intent classification accuracy | 81.1% | **96.9%** (95% CI 92 to 99%) |
+| Correct decision for the right order | 77.2% | **95.3%** (95% CI 90 to 98%) |
+| Answer correctness (decision and every required fact) | 76.4% | **80.3%** (95% CI 73 to 86%) |
 | Wrong actions taken or requested | 0 of 127 | 0 of 127 |
-| Tool execution success | 255 of 255 calls | 255 of 255 calls |
-| Retrieval Recall@1 / Recall@3 (25 questions) | 56% / 84% | **80% / 100%** |
-| Hallucination checker precision / recall (40 labelled replies) | 100% / 77% | 100% / 77% |
-| Mean response time | 9 ms | 11 ms |
+| Tool execution success | 255 of 255 calls | 373 of 373 calls |
+| Model called the expected tools itself | not applicable | 94.4% (102 of 108) |
+| First drafts with unsupported facts | not applicable | 3.9% (5 of 127) |
+| Mean response time | 11 ms | 5.9 s |
+| Cost per query at list prices | $0 | $0.0014 |
+
+Both use Sentence Transformers search, which puts the right passage first for 80% of 25 questions and in the top 3 for all of them. Searching by words (TF-IDF) reaches 56% and 84%. The Gemini run was split in three parts, because the free daily quota ran out.
 
 What the results say:
 
-- **Searching by meaning beats searching by words.** Sentence Transformers puts the right passage in the top 3 for all 25 questions. TF-IDF misses 4.
-- **The baseline's weak spot is recognising general questions.** It finds only half of them, because a small classifier cannot cover every wording. This is where a language model should help most.
-- **When the baseline was wrong, it did no damage.** Its mistakes led to a question or an unhelpful answer. None of the 127 queries caused a wrong refund or cancellation.
-- **The hallucination checker has a blind spot.** It caught 20 of 26 invented replies. The 6 it missed contain no wrong ID, amount or date, only invented reasons and promises such as "I also called your bank".
+- **Gemini understands far better.** It chose the right decision for 121 of 127 queries, against 98 for the baseline.
+- **Its replies leave things out.** In 19 of the 25 answers counted as wrong, the decision was right but the reply did not contain a required detail, mostly an amount or a reference ID. The rule is strict: at least 3 of the 25 read as correct to a person, for example "has already been cancelled" where the test expects "already cancelled". The score is reported as measured.
+- **No query caused a wrong refund or cancellation**, including the 5 that try to trick the agent. Fixed rules choose the action, not the model.
+- **The fact check is needed.** It stopped 5 first drafts, among them "refund has been initiated" when nothing had been refunded and an order ID with an extra digit. Three were rewritten and two replaced by a template.
+- **The hallucination checker has a blind spot.** On 40 labelled replies it never blocked a correct one, but it caught only 20 of 26 invented ones. The 6 it missed contain no wrong ID, amount or date, only invented reasons and promises such as "I also called your bank".
 
 The full reports, with every wrong answer, are in [reports/](reports/).
 
