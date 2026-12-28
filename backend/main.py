@@ -15,7 +15,7 @@ from backend.database.session import Base, get_engine, get_sessionmaker
 from backend.rag.retrieval import get_knowledge_base
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-log = logging.getLogger("resolveai")
+log = logging.getLogger("supportsleuth")
 
 
 @asynccontextmanager
@@ -31,7 +31,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(
-    title="ResolveAI",
+    title="SupportSleuth",
     version="1.0.0",
     contact={"name": "Atmakuri Sai Gayathri", "url": "https://github.com/Gayathri0124931"},
     lifespan=lifespan,

@@ -1,5 +1,5 @@
 [project]
-name = "resolveai"
+name = "supportsleuth"
 version = "1.0.0"
 authors = [{ name = "Atmakuri Sai Gayathri" }]
 requires-python = ">=3.12"

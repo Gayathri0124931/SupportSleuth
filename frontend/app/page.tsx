@@ -39,7 +39,7 @@ export default function SignIn() {
   return (
     <main className="signin">
       <section className="signin-intro">
-        <p className="brand">ResolveAI</p>
+        <p className="brand">SupportSleuth</p>
         <h1>Support that checks the records before it answers.</h1>
         <p>
           Ask about a payment, an order or a refund. The agent looks it up, does what the rules allow, and

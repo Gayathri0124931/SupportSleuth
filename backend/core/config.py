@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=ROOT / ".env", extra="ignore", env_ignore_empty=True)
 
     environment: Literal["development", "production"] = "development"
-    database_url: str = f"sqlite:///{ROOT / 'resolveai.db'}"
+    database_url: str = f"sqlite:///{ROOT / 'supportsleuth.db'}"
 
     # auto = Gemini when a key is present, otherwise the offline baseline.
     llm_provider: Literal["auto", "gemini", "offline"] = "auto"
