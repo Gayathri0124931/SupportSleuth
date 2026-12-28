@@ -1,10 +1,15 @@
-# Runs the 127-query test set against Gemini and commits the measured report.
-# First add your key under Settings > Secrets and variables > Actions as GEMINI_API_KEY.
-name: Evaluate with Gemini
+# Runs the test set and commits the measured report to reports/.
+# For Gemini, first add your key under Settings > Secrets and variables > Actions as
+# GEMINI_API_KEY. If any query falls back to the baseline, nothing is committed.
+name: Evaluate
 
 on:
   workflow_dispatch:
     inputs:
+      provider:
+        type: choice
+        options: [gemini, offline]
+        default: gemini
       delay:
         description: Seconds to wait between queries (raise it if you hit the free tier's rate limit)
         default: "20"
@@ -24,6 +29,7 @@ jobs:
           cache: pip
           cache-dependency-path: requirements*.txt
       - name: Check that the key is set
+        if: inputs.provider == 'gemini'
         run: test -n "$GEMINI_API_KEY" || { echo "::error::Add the GEMINI_API_KEY secret first"; exit 1; }
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -32,20 +38,22 @@ jobs:
       - name: Evaluate
         run: |
           set -o pipefail
-          python -m backend.evaluation.run --provider gemini --embeddings sentence-transformers \
+          python -m backend.evaluation.run --provider "$PROVIDER" --embeddings sentence-transformers \
             --delay "$DELAY" | tee -a "$GITHUB_STEP_SUMMARY"
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          DELAY: ${{ inputs.delay }}
+          PROVIDER: ${{ inputs.provider }}
+          DELAY: ${{ inputs.provider == 'gemini' && inputs.delay || '0' }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: gemini-reports
+          name: evaluation-reports
           path: reports/
       - name: Commit the report
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add reports
-          git diff --cached --quiet || git commit -m "Add measured Gemini evaluation"
+          git diff --cached --quiet || git commit -m "Add measured evaluation (${{ inputs.provider }})"
+          git pull --rebase
           git push

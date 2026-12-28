@@ -83,7 +83,26 @@ To put it online, see [docs/DEPLOY_AWS.md](docs/DEPLOY_AWS.md).
 
 ## Evaluation
 
-<!-- RESULTS -->
+Measured on 127 written test queries that were not used for training or tuning. This is the **offline baseline**, so it shows what the project does *without* a language model. Gemini has not been measured yet.
+
+| Metric | TF-IDF search | Sentence Transformers search |
+|---|---|---|
+| Intent classification accuracy | 81.1% | 81.1% |
+| Answer correctness | 73.2% | **76.4%** (95% CI 68 to 83%) |
+| Wrong actions taken or requested | 0 of 127 | 0 of 127 |
+| Tool execution success | 255 of 255 calls | 255 of 255 calls |
+| Retrieval Recall@1 / Recall@3 (25 questions) | 56% / 84% | **80% / 100%** |
+| Hallucination checker precision / recall (40 labelled replies) | 100% / 77% | 100% / 77% |
+| Mean response time | 8 ms | 14 ms |
+
+What the results say:
+
+- **Searching by meaning beats searching by words.** Sentence Transformers puts the right passage in the top 3 for all 25 questions. TF-IDF misses 4.
+- **The baseline's weak spot is recognising general questions.** It finds only half of them, because a small classifier cannot cover every wording. This is where a language model should help most.
+- **When the baseline is wrong, it does no damage.** Its mistakes lead to a question or an unhelpful answer, never to a wrong refund or cancellation.
+- **The hallucination checker has a blind spot.** It caught 20 of 26 invented replies. The 6 it missed contain no number, date or status to check.
+
+The full reports, with every wrong answer, are in [reports/](reports/).
 
 Run it yourself:
 
@@ -92,7 +111,7 @@ python -m backend.evaluation.run                                # offline baseli
 python -m backend.evaluation.run --provider gemini --delay 20   # needs GEMINI_API_KEY
 ```
 
-You can also run the Gemini evaluation on GitHub: add the key as a repository secret named `GEMINI_API_KEY`, then start the **Evaluate with Gemini** workflow in the Actions tab. It commits the report to `reports/`.
+You can also run the Gemini evaluation on GitHub: add the key as a repository secret named `GEMINI_API_KEY`, then start the **Evaluate** workflow in the Actions tab. It commits the report to `reports/`.
 
 ## Tests
 
