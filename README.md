@@ -99,8 +99,8 @@ What the results say:
 
 - **Searching by meaning beats searching by words.** Sentence Transformers puts the right passage in the top 3 for all 25 questions. TF-IDF misses 4.
 - **The baseline's weak spot is recognising general questions.** It finds only half of them, because a small classifier cannot cover every wording. This is where a language model should help most.
-- **When the baseline is wrong, it does no damage.** Its mistakes lead to a question or an unhelpful answer, never to a wrong refund or cancellation.
-- **The hallucination checker has a blind spot.** It caught 20 of 26 invented replies. The 6 it missed contain no number, date or status to check.
+- **When the baseline was wrong, it did no damage.** Its mistakes led to a question or an unhelpful answer. None of the 127 queries caused a wrong refund or cancellation.
+- **The hallucination checker has a blind spot.** It caught 20 of 26 invented replies. The 6 it missed contain no wrong ID, amount or date, only invented reasons and promises such as "I also called your bank".
 
 The full reports, with every wrong answer, are in [reports/](reports/).
 
