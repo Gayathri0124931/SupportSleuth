@@ -93,7 +93,7 @@ Measured on 127 written test queries that were not used for training or tuning. 
 | Tool execution success | 255 of 255 calls | 255 of 255 calls |
 | Retrieval Recall@1 / Recall@3 (25 questions) | 56% / 84% | **80% / 100%** |
 | Hallucination checker precision / recall (40 labelled replies) | 100% / 77% | 100% / 77% |
-| Mean response time | 8 ms | 11 ms |
+| Mean response time | 9 ms | 11 ms |
 
 What the results say:
 
