@@ -1,0 +1,710 @@
+/* The look comes from an Indian shop's bill book: ink-blue writing on white, and a pink
+   duplicate slip that records what was actually done. Pink is used for slips only. */
+:root {
+  --ink: #1b2559;
+  --text: #20253a;
+  --soft: #5a617d;
+  --line: #d3d8e8;
+  --wash: #f3f5fb;
+  --slip: #fde4ec;
+  --slip-line: #e3a9bd;
+  --slip-text: #6d2440;
+  --green: #17683f;
+  --amber: #8a4b00;
+  --red: #a8201a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--text);
+  font: 400 1rem/1.5 "Anek Latin Variable", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+blockquote {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+h1 {
+  color: var(--ink);
+  font-size: 2rem;
+  font-stretch: 85%;
+  font-weight: 650;
+  line-height: 1.15;
+}
+
+h2 {
+  color: var(--ink);
+  font-size: 1.125rem;
+  font-weight: 650;
+}
+
+small {
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 550;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: var(--wash);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+button.primary {
+  background: var(--ink);
+  color: #fff;
+}
+
+button.primary:hover:not(:disabled) {
+  background: #2b3880;
+}
+
+button.quiet {
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+input,
+textarea {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #8a91ad;
+  border-radius: 4px;
+  background: #fff;
+}
+
+:focus-visible {
+  outline: 3px solid #6f86ff;
+  outline-offset: 2px;
+}
+
+label {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 550;
+}
+
+.error {
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--red);
+  background: #fdf0ef;
+  color: var(--red);
+}
+
+.notice {
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--green);
+  background: #edf7f1;
+  color: var(--green);
+}
+
+.empty {
+  color: var(--soft);
+}
+
+.brand {
+  color: var(--ink);
+  font-size: 1.25rem;
+  font-stretch: 80%;
+  font-weight: 700;
+}
+
+/* Sign in */
+.signin {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(18rem, 22rem);
+  gap: clamp(2rem, 8vw, 7rem);
+  align-items: center;
+  max-width: 68rem;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 2rem clamp(1rem, 4vw, 3rem);
+}
+
+.signin-intro {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.signin-intro h1 {
+  font-size: clamp(2.25rem, 5vw, 3.75rem);
+  font-stretch: 75%;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.signin-intro > p:not(.brand) {
+  max-width: 34rem;
+  font-size: 1.125rem;
+}
+
+.demo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.demo p {
+  width: 100%;
+  color: var(--soft);
+}
+
+.signin form {
+  display: grid;
+  gap: 1rem;
+  justify-items: stretch;
+}
+
+.signin form h2 {
+  font-size: 1.5rem;
+}
+
+.signin form .quiet {
+  justify-self: start;
+}
+
+/* Frame */
+.shell {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.5rem 1.25rem;
+  border-bottom: 2px solid var(--ink);
+}
+
+.bar nav {
+  display: flex;
+  flex: 1;
+  gap: 1.25rem;
+}
+
+.bar a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.bar a:hover,
+.bar a[aria-current] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+.bar a[aria-current] {
+  font-weight: 650;
+}
+
+/* Chat */
+.desk {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 17rem minmax(0, 1fr) 21rem;
+  min-height: 0;
+}
+
+.side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 1.5rem;
+  padding: 1.25rem;
+  border-right: 1px solid var(--line);
+  overflow-y: auto;
+}
+
+.side h2 {
+  margin-bottom: 0.25rem;
+  font-size: 1rem;
+}
+
+.side nav ul {
+  max-height: 11rem;
+  overflow-y: auto;
+}
+
+button.row {
+  display: block;
+  width: 100%;
+  padding: 0.4rem 0.5rem;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-weight: 400;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+button.row[aria-current] {
+  background: var(--wash);
+  font-weight: 600;
+}
+
+.orders li {
+  border-top: 1px solid var(--line);
+}
+
+.orders button.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 0.5rem;
+}
+
+.orders button.row > :nth-child(even) {
+  text-align: right;
+}
+
+.orders button.row > :first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.talk {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.talk > .error {
+  margin: 0 1.5rem;
+}
+
+.messages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  overflow-y: auto;
+}
+
+.messages article {
+  max-width: 40rem;
+}
+
+.messages article > p {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.messages .user {
+  align-self: flex-end;
+  max-width: min(32rem, 85%);
+  padding: 0.6rem 0.9rem;
+  border-radius: 12px 12px 2px 12px;
+  background: var(--ink);
+  color: #fff;
+}
+
+.messages .assistant {
+  font-size: 1.0625rem;
+}
+
+.show-slip[aria-pressed="true"] {
+  color: var(--slip-text);
+}
+
+.inline-slip {
+  display: none;
+  margin-top: 0.5rem;
+}
+
+.inline-slip summary {
+  width: fit-content;
+  color: var(--ink);
+  font-weight: 550;
+  cursor: pointer;
+}
+
+.checking {
+  color: var(--soft);
+}
+
+.checking::after {
+  content: "...";
+  animation: blink 1.2s steps(2) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.start {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 36rem;
+  margin: auto 0;
+}
+
+.start ul {
+  margin-top: 0.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.start li {
+  border-top: 1px solid var(--line);
+}
+
+.start li button {
+  width: 100%;
+  padding: 0.75rem 0.5rem;
+  border: 0;
+  border-radius: 0;
+  font-weight: 400;
+  text-align: left;
+}
+
+.compose {
+  display: flex;
+  gap: 0.75rem;
+  align-items: end;
+  padding: 1rem 1.5rem 1.25rem;
+}
+
+.compose textarea {
+  resize: none;
+}
+
+/* The slip */
+.slip-pane {
+  padding: 1.25rem;
+  border-left: 1px solid var(--line);
+  overflow-y: auto;
+}
+
+.slip {
+  --tear: 10px;
+  display: grid;
+  gap: 0.9rem;
+  align-content: start;
+  padding: 1.1rem 1.1rem calc(1.1rem + var(--tear));
+  background: var(--slip);
+  color: var(--slip-text);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  /* A torn lower edge, as on a page pulled out of a bill book. */
+  mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--tear)) var(--tear)
+      repeat-x,
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tear)) no-repeat;
+}
+
+.slip-intent {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--slip-line);
+}
+
+.slip-intent strong {
+  font-size: 1.125rem;
+  font-weight: 650;
+}
+
+.evidence {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.evidence h3 {
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+
+.evidence h3 span {
+  font-weight: 400;
+}
+
+.evidence dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.evidence dd {
+  flex: none;
+  max-width: 60%;
+  text-align: right;
+}
+
+.stamp {
+  justify-self: start;
+  padding: 0.3rem 0.7rem;
+  border: 2px solid currentColor;
+  border-radius: 3px;
+  color: var(--slip-text);
+  font-size: 1.0625rem;
+  font-stretch: 80%;
+  font-weight: 700;
+  line-height: 1.25;
+  transform: rotate(-1.5deg);
+}
+
+.stamp.done {
+  color: var(--green);
+}
+
+.stamp.wait {
+  color: #3546a8;
+}
+
+.stamp.stop,
+.warn {
+  color: var(--red);
+}
+
+.stamp.none {
+  border-width: 1px;
+  font-weight: 550;
+  transform: none;
+}
+
+.slip-foot {
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--slip-line);
+}
+
+/* Support pages */
+.page {
+  flex: 1;
+  width: 100%;
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+}
+
+.shell:has(.page) {
+  height: auto;
+  min-height: 100dvh;
+}
+
+.page > h1 + p {
+  max-width: 40rem;
+  margin: 0.5rem 0 1.5rem;
+}
+
+.page > .notice,
+.page [role="status"] .notice,
+.page > .error {
+  margin-bottom: 1rem;
+}
+
+.page > h2 {
+  margin: 2.5rem 0 0.5rem;
+  font-size: 1.375rem;
+}
+
+.request {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+  gap: 2rem;
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.request > div:first-child {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+}
+
+.request h2 {
+  font-size: 1.375rem;
+}
+
+.request h2 span {
+  margin-left: 0.5rem;
+}
+
+.choices {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.tickets li {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.tickets blockquote {
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--line);
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+
+.tickets form {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.tickets form button {
+  flex: none;
+}
+
+.stats {
+  margin-top: 2.5rem;
+  color: var(--soft);
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.6rem 1rem 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: bottom;
+}
+
+thead th {
+  border-bottom: 2px solid var(--ink);
+  color: var(--ink);
+}
+
+thead small {
+  display: block;
+  font-weight: 400;
+}
+
+tbody th {
+  font-weight: 400;
+}
+
+@media (max-width: 70rem) {
+  .desk {
+    grid-template-columns: 15rem minmax(0, 1fr);
+  }
+
+  .slip-pane,
+  .show-slip {
+    display: none;
+  }
+
+  .inline-slip {
+    display: block;
+    max-width: 24rem;
+  }
+
+  .inline-slip .slip {
+    margin-top: 0.5rem;
+  }
+}
+
+@media (max-width: 48rem) {
+  .signin,
+  .request {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .signin {
+    align-content: center;
+  }
+
+  .desk {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .side {
+    gap: 0.75rem;
+    max-height: 30dvh;
+    padding: 0.75rem 1rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .talk {
+    flex: 1;
+  }
+
+  .messages {
+    padding: 1rem;
+  }
+
+  .compose {
+    padding: 0.75rem 1rem 1rem;
+  }
+
+  .bar {
+    gap: 1rem;
+    padding: 0.5rem 1rem;
+  }
+
+  .who {
+    display: none;
+  }
+
+  .tickets form {
+    flex-direction: column;
+    align-items: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .checking::after {
+    animation: none;
+  }
+}

@@ -107,8 +107,10 @@ def test_refund_from_request_to_approval(client, sign_in):
 
 def test_person_can_answer_a_ticket(client, sign_in):
     asha, agent = sign_in("asha"), sign_in("agent")
-    chat = say(client, asha, "I want to talk to a human")
+    first = say(client, asha, "Where is ORD-1004?")
+    chat = say(client, asha, "I want to talk to a human", first["conversation_id"])
     [ticket] = client.get("/support/tickets", headers=agent).json()
+    assert ticket["question"] == "I want to talk to a human"
     path = f"/support/tickets/{ticket['id']}/reply"
     assert client.post(path, json={"message": "How can I help?"}, headers=agent).status_code == 204
     assert client.post(path, json={"message": "Again"}, headers=agent).status_code == 404

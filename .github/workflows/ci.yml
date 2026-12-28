@@ -55,3 +55,39 @@ jobs:
         with:
           name: evaluation-reports
           path: reports/
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+
+  docker:
+    # Builds the images, starts everything and solves one ticket through the website.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          echo "JWT_SECRET=$(openssl rand -hex 32)" >> .env
+          echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)" >> .env
+      - run: docker compose up --build --detach --wait --wait-timeout 300
+      - name: Sign in and ask a question
+        run: |
+          curl -sf localhost:3000/api/health | tee /dev/stderr | grep -q MiniLM
+          curl -sf -c jar -H 'Content-Type: application/json' localhost:3000/api/session \
+            -d '{"email":"asha@example.com","password":"demo-pass-123"}'
+          curl -sf -b jar -H 'Content-Type: application/json' localhost:3000/api/chat \
+            -d '{"message":"My payment was deducted, but my order is still showing pending."}' \
+            | tee /dev/stderr | grep -q PAID_BUT_PENDING
+      - if: failure()
+        run: docker compose logs

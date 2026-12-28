@@ -14,7 +14,6 @@ from backend.database.models import (
     AgentRun,
     Approval,
     ApprovalStatus,
-    Conversation,
     Message,
     Order,
     Ticket,
@@ -106,10 +105,21 @@ def decide(approval_id: int, body: ApprovalDecision, db: DB, agent: SupportAgent
 
 @router.get("/tickets")
 def list_tickets(db: DB, _: SupportAgent) -> list[TicketOut]:
+    # The message that opened the ticket is saved right after the ticket itself.
+    question = (
+        select(Message.content)
+        .where(
+            Message.conversation_id == Ticket.conversation_id,
+            Message.role == "user",
+            Message.created_at >= Ticket.created_at,
+        )
+        .order_by(Message.id)
+        .limit(1)
+        .scalar_subquery()
+    )
     rows = db.execute(
-        select(Ticket, User.name, Conversation.title)
+        select(Ticket, User.name, question)
         .join(User, User.id == Ticket.user_id)
-        .join(Conversation, Conversation.id == Ticket.conversation_id)
         .where(Ticket.open)
         .order_by(Ticket.id)
         .limit(100)
@@ -117,13 +127,13 @@ def list_tickets(db: DB, _: SupportAgent) -> list[TicketOut]:
     return [
         TicketOut(
             id=t.id,
-            question=title,
+            question=question or "",
             customer=name,
             order_id=t.order_id,
             reason=t.reason,
             created_at=t.created_at,
         )
-        for t, name, title in rows
+        for t, name, question in rows
     ]
 
 

@@ -1,0 +1,17 @@
+# Adds HTTPS for a public server. See docs/DEPLOY_AWS.md.
+services:
+  caddy:
+    image: caddy:2-alpine
+    command: caddy reverse-proxy --from ${DOMAIN:?Set DOMAIN in .env} --to frontend:3000
+    ports: ["80:80", "443:443"]
+    volumes:
+      - caddy:/data
+    depends_on: [frontend]
+    restart: unless-stopped
+
+  frontend:
+    environment:
+      COOKIE_SECURE: "true"
+
+volumes:
+  caddy:
